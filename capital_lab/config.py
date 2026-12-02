@@ -21,15 +21,17 @@ SECTORS_11 = Universe(
     ("XLB", "XLC", "XLE", "XLF", "XLI", "XLK", "XLP", "XLRE", "XLU", "XLV", "XLY"),
     top_n=3,
 )
+HYBRID_12 = Universe("12 hybrid", (*SECTORS_11.tickers, "SMH"), top_n=3)
 
 
 @dataclass(frozen=True)
 class BacktestConfig:
-    universes: tuple[Universe, ...] = (CORE_5, SECTORS_11)
+    universes: tuple[Universe, ...] = (CORE_5, SECTORS_11, HYBRID_12)
     benchmark: str = "SPY"
-    start: str = "2015-01-01"
+    safe_haven: str = "BIL"
+    start: str = "1999-01-01"
     end: str | None = None
-    split_date: str = "2022-01-01"
+    era_starts: tuple[str, ...] = ("2016-01-01", "2022-01-01")
     initial_cash: float = 30_000.0
     fee_rate: float = 0.001
     trend_window: int = 200
@@ -39,7 +41,7 @@ class BacktestConfig:
 
     @property
     def tickers(self) -> list[str]:
-        return sorted({t for u in self.universes for t in u.tickers} | {self.benchmark})
+        return sorted({t for u in self.universes for t in u.tickers} | {self.benchmark, self.safe_haven})
 
     @property
     def warmup(self) -> int:

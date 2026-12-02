@@ -6,10 +6,13 @@ from capital_lab.data import load_prices
 
 
 def universe_plans(known: pd.DataFrame, universe: Universe, config: BacktestConfig) -> dict[str, strategy.Plan]:
-    etfs, market = known[list(universe.tickers)], known[config.benchmark]
+    etfs, market, haven = known[list(universe.tickers)], known[config.benchmark], known[config.safe_haven]
     top = f"top {universe.top_n}"
     return {
         f"v3 Core, {top} ({universe.name})": strategy.guarded_momentum(etfs, market, universe.top_n, config),
+        f"v3 + {config.safe_haven}, {top} ({universe.name})": strategy.guarded_momentum(
+            etfs, market, universe.top_n, config, haven
+        ),
         f"Momentum, {top} ({universe.name})": strategy.momentum(etfs, universe.top_n, config),
         f"Equal weight ({universe.name})": strategy.rebalanced_yearly(etfs),
     }
@@ -22,13 +25,11 @@ def build_plans(prices: pd.DataFrame, config: BacktestConfig) -> dict[str, strat
 
 
 def periods(index: pd.DatetimeIndex, config: BacktestConfig) -> dict[str, tuple[pd.Timestamp, pd.Timestamp]]:
-    start, end = index[config.warmup], index[-1]
-    split = index[index >= config.split_date][0]
-    return {
-        "Full period": (start, end),
-        "Build years (train)": (start, index[index < split][-1]),
-        "Unseen years (test)": (split, end),
-    }
+    first, last = index[config.warmup], index[-1]
+    cuts = [index[index >= date][0] for date in config.era_starts]
+    starts, ends = [first, *cuts], [*(index[index < cut][-1] for cut in cuts), last]
+    eras = {f"Era {s.year}-{e.year}": (s, e) for s, e in zip(starts, ends)}
+    return {"Full period": (first, last), **eras}
 
 
 def simulate(prices: pd.DataFrame, plans: dict[str, strategy.Plan], start: pd.Timestamp, end: pd.Timestamp, config: BacktestConfig):

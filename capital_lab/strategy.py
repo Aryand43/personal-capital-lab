@@ -61,7 +61,11 @@ def momentum(known: pd.DataFrame, top_n: int, config: BacktestConfig) -> Plan:
     return Plan(targets, calendar_schedule(known.index, "YS"))
 
 
-def guarded_momentum(known: pd.DataFrame, market: pd.Series, top_n: int, config: BacktestConfig) -> Plan:
+def guarded_momentum(
+    known: pd.DataFrame, market: pd.Series, top_n: int, config: BacktestConfig, haven: pd.Series | None = None
+) -> Plan:
     exposure, flips = guarded_exposure(market, config.trend_window, config.guard)
     targets = momentum(known, top_n, config).targets.mul(exposure, axis=0)
+    if haven is not None:
+        targets[haven.name] = (1 - exposure).where(haven.notna(), 0.0)
     return Plan(targets, calendar_schedule(known.index, "YS") | flips)

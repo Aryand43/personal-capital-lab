@@ -4,19 +4,21 @@ A paper-money backtest of simple ETF strategies, built with vectorbt. Starts wit
 
 ## Strategies
 
-Each strategy runs on two universes:
+Each strategy runs on three universes:
 
 - **5 ETFs:** XLP, XLV, XLU, XLK, SMH. Momentum picks the top 2.
 - **11 sectors:** XLB, XLC, XLE, XLF, XLI, XLK, XLP, XLRE, XLU, XLV, XLY. Momentum picks the top 3. ETFs that launched later join once they have a year of history.
+- **12 hybrid:** the 11 sectors plus SMH. Momentum picks the top 3.
 
 The strategies:
 
 - **Momentum:** once a year, put 60% of the money into the top ETFs by 12-month return and split the rest evenly.
 - **v3 Core:** momentum, plus a crash guard on SPY with a 5% buffer, two-month confirmation, and a half sell.
+- **v3 + BIL:** v3, but the half it sells goes into BIL (T-bills) instead of sitting as cash. Before BIL launched in 2007, that half stays in cash.
 - **Equal weight:** split evenly across the universe and rebalance yearly.
 - **Benchmark:** hold SPY.
 
-Results are split into build years (2016–2021) and unseen years (2022 onward), with a year-by-year return table.
+Prices start in 1999, and trading starts in 2000 after a one-year warmup. Results are shown for the full period and for three eras: 2000–2015 (dot-com crash and 2008), 2016–2021 (build years) and 2022 onward (test years), plus a year-by-year return table.
 
 ## Run
 
