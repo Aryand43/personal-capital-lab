@@ -17,7 +17,7 @@ def orders_for(plan: Plan, start: pd.Timestamp, end: pd.Timestamp) -> pd.DataFra
 
 def run(prices: pd.DataFrame, orders: pd.DataFrame, config: BacktestConfig) -> vbt.Portfolio:
     return vbt.Portfolio.from_orders(
-        close=prices.loc[orders.index, orders.columns],
+        close=prices.loc[orders.index, orders.columns].bfill(),
         size=orders,
         size_type="targetpercent",
         group_by=True,
@@ -39,3 +39,12 @@ def summarize(portfolios: dict[str, vbt.Portfolio]) -> pd.DataFrame:
     }
     table = pd.DataFrame({name: {m: f(pf) for m, f in metrics.items()} for name, pf in portfolios.items()})
     return table.T.round(2)
+
+
+def yearly_returns(portfolios: dict[str, vbt.Portfolio], initial_cash: float) -> pd.DataFrame:
+    def by_year(pf: vbt.Portfolio) -> pd.Series:
+        value = pf.value()
+        year_end = value.groupby(value.index.year).last()
+        return (year_end / year_end.shift(1, fill_value=initial_cash) - 1) * 100
+
+    return pd.DataFrame({name: by_year(pf) for name, pf in portfolios.items()}).T.round(1)
