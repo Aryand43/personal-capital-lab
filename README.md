@@ -25,7 +25,10 @@ Prices start in 1999, and trading starts in 2000 after a one-year warmup. Result
 ```bash
 uv sync
 uv run python run_backtest.py
+uv run python run_sensitivity.py
 ```
+
+`run_sensitivity.py` reruns the 12-ETF hybrid with BIL under 60 crash-guard settings: buffer 0–10%, 1–3 months of confirmation, and selling 30–100%. It prints CAGR, worst drop and 2008 return as grids.
 
 ## Layout
 
@@ -33,6 +36,7 @@ uv run python run_backtest.py
 - `capital_lab/data.py`: price download
 - `capital_lab/strategy.py`: trading rules
 - `capital_lab/backtest.py`: simulation and metrics
-- `run_backtest.py`: entry point
+- `run_backtest.py`: main backtest
+- `run_sensitivity.py`: crash-guard sensitivity grid
 
 Educational only. Not investment advice.
