@@ -27,7 +27,10 @@ uv sync
 uv run python run_backtest.py
 uv run python run_sensitivity.py
 uv run python run_costs.py
+uv run python run_dual_momentum.py
 ```
+
+`run_dual_momentum.py` compares v3 + BIL with dual momentum on the 12-ETF hybrid. In dual momentum, an ETF is held only if its 12-month return beats BIL, and otherwise its slot goes to BIL. It's tested with yearly or monthly checks, with and without the crash guard.
 
 `run_costs.py` reruns v3 + BIL, equal weight and SPY with 0.1% or 0.3% fees and a 0%, 15% or 30% yearly tax on net realized gains.
 
@@ -46,5 +49,6 @@ Daily adjusted closes are stored in `data/prices.parquet`, and git ignores the f
 - `run_backtest.py`: main backtest
 - `run_sensitivity.py`: crash-guard sensitivity grid
 - `run_costs.py`: fees and tax test
+- `run_dual_momentum.py`: dual momentum test
 
 Educational only. Not investment advice.

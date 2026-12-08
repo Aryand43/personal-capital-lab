@@ -69,3 +69,28 @@ def guarded_momentum(
     if haven is not None:
         targets[haven.name] = (1 - exposure).where(haven.notna(), 0.0)
     return Plan(targets, calendar_schedule(known.index, "YS") | flips)
+
+
+def park_in_haven(stocks: pd.DataFrame, haven: pd.Series) -> pd.DataFrame:
+    parked = (1 - stocks.sum(axis=1)).clip(lower=0.0).where(haven.notna(), 0.0)
+    return stocks.assign(**{haven.name: parked})
+
+
+def beats_haven(known: pd.DataFrame, haven: pd.Series, lookback: int) -> pd.DataFrame:
+    hurdle = haven.pct_change(lookback, fill_method=None).fillna(0.0)
+    return known.pct_change(lookback, fill_method=None).gt(hurdle, axis=0)
+
+
+def dual_momentum(known: pd.DataFrame, haven: pd.Series, top_n: int, config: BacktestConfig, rule: str = "YS") -> Plan:
+    relative = momentum(known, top_n, config).targets
+    stocks = relative.where(beats_haven(known, haven, config.momentum_lookback), 0.0)
+    return Plan(park_in_haven(stocks, haven), calendar_schedule(known.index, rule))
+
+
+def guarded_dual_momentum(
+    known: pd.DataFrame, market: pd.Series, haven: pd.Series, top_n: int, config: BacktestConfig, rule: str = "YS"
+) -> Plan:
+    exposure, flips = guarded_exposure(market, config.trend_window, config.guard)
+    dual = dual_momentum(known, haven, top_n, config, rule)
+    stocks = dual.targets.drop(columns=haven.name).mul(exposure, axis=0)
+    return Plan(park_in_haven(stocks, haven), dual.schedule | flips)
