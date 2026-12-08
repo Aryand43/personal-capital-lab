@@ -26,17 +26,25 @@ Prices start in 1999, and trading starts in 2000 after a one-year warmup. Result
 uv sync
 uv run python run_backtest.py
 uv run python run_sensitivity.py
+uv run python run_costs.py
 ```
 
+`run_costs.py` reruns v3 + BIL, equal weight and SPY with 0.1% or 0.3% fees and a 0%, 15% or 30% yearly tax on net realized gains.
+
 `run_sensitivity.py` reruns the 12-ETF hybrid with BIL under 60 crash-guard settings: buffer 0–10%, 1–3 months of confirmation, and selling 30–100%. It prints CAGR, worst drop and 2008 return as grids.
+
+## Price data
+
+Daily adjusted closes are stored in `data/prices.parquet`, and git ignores the folder. The first run downloads full history from Yahoo. Each later day fetches only about the last 10 days per ticker. If Yahoo has re-adjusted older prices (after a dividend or split), that ticker's full history is downloaded again. Runs on the same day read straight from disk. Delete `data/` to force a clean download.
 
 ## Layout
 
 - `capital_lab/config.py`: settings
-- `capital_lab/data.py`: price download
+- `capital_lab/data.py`: local price store (Parquet + Polars) with incremental Yahoo updates
 - `capital_lab/strategy.py`: trading rules
 - `capital_lab/backtest.py`: simulation and metrics
 - `run_backtest.py`: main backtest
 - `run_sensitivity.py`: crash-guard sensitivity grid
+- `run_costs.py`: fees and tax test
 
 Educational only. Not investment advice.

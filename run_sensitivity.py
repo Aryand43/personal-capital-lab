@@ -23,8 +23,7 @@ def scorecard(pf, initial_cash: float) -> dict[str, float]:
 
 
 def simulate(prices: pd.DataFrame, plan: strategy.Plan, config: BacktestConfig):
-    start, end = prices.index[config.warmup], prices.index[-1]
-    return backtest.run(prices, backtest.orders_for(plan, start, end), config)
+    return backtest.run_plan(prices, plan, prices.index[config.warmup], prices.index[-1], config)
 
 
 def guard_grid(prices: pd.DataFrame, config: BacktestConfig) -> pd.DataFrame:

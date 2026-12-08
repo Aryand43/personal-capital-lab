@@ -33,7 +33,7 @@ def periods(index: pd.DatetimeIndex, config: BacktestConfig) -> dict[str, tuple[
 
 
 def simulate(prices: pd.DataFrame, plans: dict[str, strategy.Plan], start: pd.Timestamp, end: pd.Timestamp, config: BacktestConfig):
-    return {name: backtest.run(prices, backtest.orders_for(plan, start, end), config) for name, plan in plans.items()}
+    return {name: backtest.run_plan(prices, plan, start, end, config) for name, plan in plans.items()}
 
 
 def main(config: BacktestConfig = BacktestConfig()) -> None:

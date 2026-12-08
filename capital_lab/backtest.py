@@ -29,6 +29,26 @@ def run(prices: pd.DataFrame, orders: pd.DataFrame, config: BacktestConfig) -> v
     )
 
 
+def run_plan(prices: pd.DataFrame, plan: Plan, start: pd.Timestamp, end: pd.Timestamp, config: BacktestConfig) -> vbt.Portfolio:
+    return run(prices, orders_for(plan, start, end), config)
+
+
+def realized_gains_by_year(pf: vbt.Portfolio) -> pd.Series:
+    closed = pf.trades.closed.records_readable
+    return closed.groupby(closed["Exit Timestamp"].dt.year)["PnL"].sum()
+
+
+def after_tax_final_value(pf: vbt.Portfolio, tax_rate: float) -> float:
+    value = pf.value()
+    year_end = value.groupby(value.index.year).last()
+    tax = realized_gains_by_year(pf).clip(lower=0).reindex(year_end.index, fill_value=0.0) * tax_rate
+    return value.iloc[-1] * (1 - tax / year_end).prod()
+
+
+def cagr(final_value: float, initial_cash: float, trading_days: int) -> float:
+    return (final_value / initial_cash) ** (252 / trading_days) - 1
+
+
 def summarize(portfolios: dict[str, vbt.Portfolio]) -> pd.DataFrame:
     metrics = {
         "Final value ($)": lambda pf: pf.final_value(),
